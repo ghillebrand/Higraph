@@ -1532,6 +1532,7 @@ class grScene(QGraphicsScene):
     def getContainmentMap(self, blob):
         containmentMap = {}
         searchArea = blob.sceneBoundingRect()
+        #TODO: Ideally, `NameTextItems`, etc should not be included here. They are.
         itemsInside = self.items(searchArea, mode=Qt.ItemSelectionMode.ContainsItemShape )
         childBlobs = []
         for item in itemsInside:
@@ -2412,8 +2413,9 @@ class MainWindow(QMainWindow):
         self.ui.actionZoomIn.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl++", None))
         self.ui.actionZoomOut.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+-", None))
         #TODO: Put in the `isWindowModified()` code
-        #TODO: Use the Qt QApplication options
+
         self.setWindowTitle("[untitled] "+ APP_NAME + " " + APP_VERSION)
+        if DEBUG: self.setWindowTitle("[untitled] "+ APP_NAME + " " + APP_VERSION + "  DEV VERSION")
 
         #Where the data lives
         self.model = graphModel()
@@ -4266,12 +4268,18 @@ class MainWindow(QMainWindow):
         #======
 
         # Compute the bounding rect of all selected items
+        #The `childBoundRect` is to deal with shape vs rect issues, which impact containmentMap and general moving/ selecting of `NameTextItem`s
         boundingRect = selectedItems[0].sceneBoundingRect()
+        boundingRect = boundingRect.united(selectedItems[0].mapRectToScene(selectedItems[0].childrenBoundingRect()))
         for item in selectedItems[1:]:
             boundingRect = boundingRect.united(item.sceneBoundingRect())
+            childRect = item.mapRectToScene(item.childrenBoundingRect())
+            boundingRect = boundingRect.united(childRect)
 
         # Align to integers
         boundingRect = boundingRect.toAlignedRect()
+        #Trim off a funny boundary line
+        boundingRect.adjust(0, 0, -2, -2)
 
         # Create the image
         #image = QImage(boundingRect.size(), QImage.Format.Format_RGB16)
@@ -4799,6 +4807,7 @@ if __name__ == "__main__":
     try:
         from ctypes import windll  # Only exists on Windows.
         myappid = "za.co.isijingi"+APP_NAME+APP_VERSION
+        
         windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
     except ImportError:
         pass
@@ -4808,7 +4817,6 @@ if __name__ == "__main__":
 
     app = QApplication(sys.argv)
     app.setOrganizationName("isijingi")
-    app.setApplicationName(APP_NAME)
     app.setApplicationVersion(APP_VERSION)
     #Send print statements to a file if not debugging
     errorFile = None
