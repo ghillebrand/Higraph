@@ -410,37 +410,26 @@ class VisNodeItem(QGraphicsObject):
                     metaStr += "\n"+k +":"+v
         self.metaDisplay.setPlainText(metaStr)
         self.setToolTip(toolTipStr[:-1])
-
+    
     def boundingRect(self):
-
-        #Calc text box. 
-        #Hardcoding on top for now
-        #self.dispText = self.model.Gr.nodeD[int(self.nodeNum)].metadata['name']
-        #self.dispText += f"\n{int(self.pos().x())},{int(self.pos().y())}"
-        tFont = QFont()
-        metrics = QFontMetrics(tFont)
-        textRect = metrics.boundingRect(self.dispText)
-        #centre it
-        textRect.adjust(-textRect.width()/2,-textRect.height()/2,-textRect.width()/2,-textRect.height()/2)
-
-        nodeRect = QRectF(-NODESIZE/2,-NODESIZE/2,NODESIZE,NODESIZE)
-
-        penWidth = 3
-        bRect = nodeRect.united(textRect).adjusted(-penWidth,-penWidth,penWidth,penWidth)
+        #bRect =  self.nodeShape._rect.adjusted(-5, -5, 5, 5)
+        bRect =  self.nodeShape.boundingRect()
+        
+        #Add text, etc
+        #This breaks moving the text, and containment calcs
+        #bRect = bRect.united(self.childrenBoundingRect())
         return bRect
-
-        #TODO: This allows the attribs to be selected, but makes for an overly big bounding rect. 
-        # shape() might be a better solution.
-        #adjust = 2 # self.pen.width() / 2
-        #return self.childrenBoundingRect().adjusted(-adjust, -adjust, adjust, adjust)
-
     
     def paint(self, painter, option, widget=None):
         """ Draw a VisNode item"""
         #Debug: Show the centre of the node
         #painter.drawLine(-10,-10,10,10)
         #painter.drawLine(-10,10,10,-10)
+        #painter.setPen(QPen(Qt.red))
         #painter.drawRect(self.boundingRect())
+        #painter.setPen(QPen(Qt.green))
+        #painter.drawPath(self.shape())
+
         if self.metadataAttributes['name']['display']!=True:
             self.nameText.setVisible(False)
         else:
@@ -464,19 +453,10 @@ class VisNodeItem(QGraphicsObject):
         #brush = QBrush(Qt.NoBrush) #white)
         painter.setBrush(brush)
 
-        #TODO: Use the shape used in the constructor - will need a flag
-        #painter.drawRect(self.nodeShape.rect())
-        #painter.drawEllipse(self.nodeShape.rect())
-
-        #Draw the text if set to display
-        """if self.metadataAttributes['name']['display']:
-            # Pos on top (this can be generalised to left, bottom, right, etc)
-            r = QRectF(0,-NODESIZE,0,0) 
-            #update height & width
-            r = painter.drawText(r,Qt.AlignCenter,self.dispText)
-            painter.drawText(r, Qt.AlignCenter, self.dispText)"""
-
-        #Draw displayed metadata - automagically from the TransparentTextItem painter
+    def shape(self):
+        """ Return based on the graphics shape ONLY, EXCLUDING any text"""
+        path = self.mapFromItem(self.nodeShape, self.nodeShape.shape())         
+        return path
 
     def mouseDoubleClickEvent(self, mouseEvent):
         self.requestEdit.emit(self)
@@ -801,9 +781,12 @@ class VisBlobItem(VisNodeItem):
         return xmlBlob
 
     def boundingRect(self):
-        #TODO: Add in the displayed text
-        return self.nodeShape._rect.adjusted(-5, -5, 5, 5)
-    
+        bRect =  self.nodeShape._rect.adjusted(-5, -5, 5, 5)
+        #Add text, etc
+        #bRect = bRect.united(self.childrenBoundingRect())
+
+        return bRect
+
     def shape(self):
         # Combined shape: Hollow Border + Solid Text Area
         #print("Blob shape udpate")

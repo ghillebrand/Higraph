@@ -1532,6 +1532,7 @@ class grScene(QGraphicsScene):
     def getContainmentMap(self, blob):
         containmentMap = {}
         searchArea = blob.sceneBoundingRect()
+        #TODO: Ideally, `NameTextItems`, etc should not be included here. They are.
         itemsInside = self.items(searchArea, mode=Qt.ItemSelectionMode.ContainsItemShape )
         childBlobs = []
         for item in itemsInside:
@@ -2412,8 +2413,9 @@ class MainWindow(QMainWindow):
         self.ui.actionZoomIn.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl++", None))
         self.ui.actionZoomOut.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+-", None))
         #TODO: Put in the `isWindowModified()` code
-        #TODO: Use the Qt QApplication options
+
         self.setWindowTitle("[untitled] "+ APP_NAME + " " + APP_VERSION)
+        if DEBUG: self.setWindowTitle("[untitled] "+ APP_NAME + " " + APP_VERSION + "  DEV VERSION")
 
         #Where the data lives
         self.model = graphModel()
@@ -4266,21 +4268,41 @@ class MainWindow(QMainWindow):
         #======
 
         # Compute the bounding rect of all selected items
+        #The `childBoundRect` is to deal with shape vs rect issues, which impact containmentMap and general moving/ selecting of `NameTextItem`s
         boundingRect = selectedItems[0].sceneBoundingRect()
+        boundingRect = boundingRect.united(selectedItems[0].mapRectToScene(selectedItems[0].childrenBoundingRect()))
         for item in selectedItems[1:]:
             boundingRect = boundingRect.united(item.sceneBoundingRect())
+            childRect = item.mapRectToScene(item.childrenBoundingRect())
+            boundingRect = boundingRect.united(childRect)
 
         # Align to integers
         boundingRect = boundingRect.toAlignedRect()
+        #Trim off a funny boundary line
+        boundingRect.adjust(0, 0, -2, -2)
 
         # Create the image
-        image = QImage(boundingRect.size(), QImage.Format.Format_RGB16)
+        #image = QImage(boundingRect.size(), QImage.Format.Format_RGB16)
+        #image.fill(Qt.white)
+        
+        #create a hi-res bitmap
+        targetDPI = 300
+        scaleFactor = targetDPI / 96.0  # Scale relative to standard 96 DPI screen
+
+        # Create higher resolution QImage
+        scaledSize = (boundingRect.size() * scaleFactor)
+        image = QImage(scaledSize, QImage.Format.Format_RGB16)
+
+        # Set DPI metadata inside the image file
+        dpm = int(targetDPI / 0.0254)  # Convert DPI to dots per meter
+        image.setDotsPerMeterX(dpm)
+        image.setDotsPerMeterY(dpm)
+
+        targetRect = QRectF(0, 0, scaledSize.width(), scaledSize.height())
+
         image.fill(Qt.white)
-
         #Deselect to show in black, not blue!
-        #if len(selectedItems) == 1 and selectedItems[0].data(KEY_ROLE) == ROLE_EDGE:
-        #    self.Scene.clearEdgeOnly(selectedItems[0])
-
+   
         if self.Scene.thisHandleObjectSelected != None and \
                 (self.Scene.thisHandleObjectSelected in selectedItems or \
                 self.Scene.thisHandleObjectSelected.parentItem() in selectedItems):
@@ -4293,12 +4315,7 @@ class MainWindow(QMainWindow):
         painter = QPainter(image)
         painter.setRenderHint(QPainter.Antialiasing)
 
-        # Translate so that boundingRect.topLeft() is (0,0)
-        #Only use this when calling item.paint(), not with Scene.render()
-        #painter.translate(-boundingRect.topLeft())
-
         # Draw only selected items
-        #"""
         itemsInRect = self.Scene.itemsHere((0,0),0,[ROLE_EDGE,ROLE_NODE,ROLE_BLOB],boundingRect)
         visibleItems=[]
         for it in itemsInRect:
@@ -4306,32 +4323,8 @@ class MainWindow(QMainWindow):
                 visibleItems.append(it)
                 it.setVisible(False)
 
-        # Temp - chop off at bounding rect
-        self.Scene.render(painter, target=QRectF(), source=boundingRect) # item.sceneBoundingRect())
-        #"""
+        self.Scene.render(painter, target=targetRect, source=boundingRect)
 
-        # Paint only the selected items (and the children of compound items)
-        """
-        painter.setPen(Qt.black)
-        option = QStyleOptionGraphicsItem()
-        #TODO: Get children items of NDOES to properly translate. 
-        # This may be a deeper issue with structure of the objects
-        painter.translate(-boundingRect.topLeft())
-        for item in selectedItems:
-            print(f"{item.data(KEY_INDEX) =} {item.pos() =}")
-            #paintItemAndChildren(item,painter)
-            item.paint(painter, option)
-            
-            for child in item.childItems():
-                print(f"{child =}")
-                painter.save()
-                #Works for edges, not nodes:
-                painter.translate(item.scenePos())
-                painter.setTransform(child.sceneTransform(), True)
-                
-                child.paint(painter,option,widget=None)
-                painter.restore()
-        """
         painter.end()
         for it in visibleItems:
             it.setVisible(True)
@@ -4814,6 +4807,7 @@ if __name__ == "__main__":
     try:
         from ctypes import windll  # Only exists on Windows.
         myappid = "za.co.isijingi"+APP_NAME+APP_VERSION
+        
         windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
     except ImportError:
         pass
@@ -4823,7 +4817,6 @@ if __name__ == "__main__":
 
     app = QApplication(sys.argv)
     app.setOrganizationName("isijingi")
-    app.setApplicationName(APP_NAME)
     app.setApplicationVersion(APP_VERSION)
     #Send print statements to a file if not debugging
     errorFile = None

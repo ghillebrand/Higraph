@@ -126,11 +126,12 @@ class NameTextItem(QGraphicsTextItem):
             twItem.setText(0,newName)
         return
 
+
     def itemChange(self, change, value):
         # Fired AFTER the item position has updated
         if change == QGraphicsItem.ItemPositionHasChanged:
             # 'value' is the new QPointF position in local parent space
-            # usUnderMouse() tells us the nameText is being moved directly, 
+            # isUnderMouse() tells us the nameText is being moved directly, 
             # not as a consequence of the edge moving
             # Don't update `value` if parent is selected
             if self.parentItem() and self.parentItem().data(KEY_ROLE) == ROLE_EDGE \
