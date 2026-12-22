@@ -2,7 +2,7 @@
 
 #Absolute System Constants
 #-------------------------
-DEBUG = False  #Set this to False for "production" releases
+DEBUG = True  #Set this to False for "production" releases
 
 #Constants for edge type
 STRAIGHT = 0
@@ -10,7 +10,7 @@ SPLINE = 1
 
 APP_NAME = "Higraph"
 # Attempt to follow semantic versioning https://semver.org/spec/v2.0.0.html
-APP_VERSION = "0.3.5"
+APP_VERSION = "0.3.6"
 
 # Indices for Qt Item metadata tags 
 from PySide6.QtCore import Qt
@@ -80,11 +80,13 @@ class UserPreferences:
         Managed via QSettings
     """
 
+    #Layout & Text related
     DISPLAY_NAME_BY_DEFAULT:bool = True
     DISPLAY_BLOB_DESCRIPTION_BY_DEFAULT:bool = False
     BLOB_FONT_SIZE :int = 9
     BLOB_FONT_IS_RESIZABLE:bool = True
     BLOB_NAME_ON_TOP:bool = False
+    USE_MARKDOWN = True
 
     #Model level, and default for new edges 
     ISDIGRAPH :bool = True

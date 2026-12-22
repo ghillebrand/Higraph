@@ -1,0 +1,200 @@
+<?xml version="1.0" ?>
+<higraphml version="0.3.6">
+	<saveViewCoords x="-413.5360311630601" y="-286.2941754205801" width="761.5799306939614" height="539.8422850250807"/>
+	<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:java="http://www.yworks.com/xml/yfiles-common/1.0/java" xmlns:sys="http://www.yworks.com/xml/yfiles-common/markup/primitives/2.0" xmlns:x="http://www.yworks.com/xml/yfiles-common/markup/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:y="http://www.yworks.com/xml/graphml" xmlns:yed="http://www.yworks.com/xml/yed/3" xmlns:h="http://www.isijingi.co.za/higraph" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://www.yworks.com/xml/schema/graphml/1.1/ygraphml.xsd">
+		<key id="data_node" for="node" yfiles.type="nodegraphics"/>
+		<key id="data_blob" for="blob" higraph.type="blobgraphics"/>
+		<key id="data_edge" for="edge" yfiles.type="edgegraphics"/>
+		<graph edgedefault="directed" id="G">
+			<h:blob id="7">
+				<data key="data_blob">
+					<h:ShapeBlob>
+						<h:Geometry x="-225.64557952775777" y="-184.52667937202585" width="432.928160473184" height="330.6479537293386" xRadius="10.0" yRadius="10.0" radMode="SizeMode.AbsoluteSize"/>
+						<port name="0" t="0.13027109407871573" x="190.98614706636567" y="0.0"/>
+						<port name="1" t="0.2569383087888167" x="382.2655560124657" y="0.0"/>
+						<port name="2" t="0.349115644531454" x="432.928160473184" y="92.79838429426314"/>
+						<port name="3" t="0.4390470155449864" x="432.928160473184" y="228.60321376454561"/>
+						<port name="4" t="0.6689066902648445" x="183.59862897481196" y="330.6479537293386"/>
+						<port name="5" t="0.7405813167869079" x="75.36320097594023" y="330.6479537293386"/>
+						<h:BlobLabel>
+							"Classic" Markdown *italic* **bold** `mono` n&lt;sub&gt;1&lt;/sub&gt; n&lt;sup&gt;1&lt;/sup&gt; .
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="1.5"/>
+							<h:metadataAttribute key="yOffset" value="0.0"/>
+						</h:BlobLabel>
+					</h:ShapeBlob>
+				</data>
+				<h:metadata key="description" value="This is a description&#10;**Bolded**&#10;&#10;markdown *italic* **bold** `mono` n&lt;sub&gt;1&lt;/sub&gt; n&lt;sup&gt;1&lt;/sup&gt; .">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="xOffset" value="0.0"/>
+					<h:metadataAttribute key="yOffset" value="18.0"/>
+				</h:metadata>
+			</h:blob>
+			<h:blob id="23">
+				<data key="data_blob">
+					<h:ShapeBlob>
+						<h:Geometry x="-343.08637971242797" y="-220.10996308823303" width="82.87541120326182" height="91.78674574124699" xRadius="10.0" yRadius="10.0" radMode="SizeMode.AbsoluteSize"/>
+						<h:BlobLabel>
+							_n23_ \
+line  2
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="1.5"/>
+							<h:metadataAttribute key="yOffset" value="0.0"/>
+						</h:BlobLabel>
+					</h:ShapeBlob>
+				</data>
+				<h:metadata key="description" value="">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="xOffset" value="0.8911334537985454"/>
+					<h:metadataAttribute key="yOffset" value="51.86307124434356"/>
+				</h:metadata>
+			</h:blob>
+			<h:blob id="44">
+				<data key="data_blob">
+					<h:ShapeBlob>
+						<h:Geometry x="-218.3422378046137" y="63.17988157750524" width="380.008405370583" height="61.321649766402146" xRadius="10.0" yRadius="10.0" radMode="SizeMode.AbsoluteSize"/>
+						<h:BlobLabel>
+							"higraph" Markdown: _ital_ **bold** `mono` ^sup^ ~sub~ plain
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="1.5"/>
+							<h:metadataAttribute key="yOffset" value="0.0"/>
+						</h:BlobLabel>
+					</h:ShapeBlob>
+				</data>
+				<h:metadata key="description" value="Tweaked to include ~ s ~ for sub and ^ hat ^ for sup">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="xOffset" value="0.0"/>
+					<h:metadataAttribute key="yOffset" value="18.0"/>
+				</h:metadata>
+			</h:blob>
+			<h:blob id="45">
+				<data key="data_blob">
+					<h:ShapeBlob>
+						<h:Geometry x="-387.44133261499536" y="28.802593072097977" width="139.36738583273214" height="85.47866331074239" xRadius="10.0" yRadius="10.0" radMode="SizeMode.AbsoluteSize"/>
+						<h:BlobLabel>
+							***Make this bold for Will***
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="1.5"/>
+							<h:metadataAttribute key="yOffset" value="0.0"/>
+						</h:BlobLabel>
+					</h:ShapeBlob>
+				</data>
+				<h:metadata key="description" value="">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="xOffset" value="0.0"/>
+					<h:metadataAttribute key="yOffset" value="18.0"/>
+				</h:metadata>
+			</h:blob>
+			<node id="16">
+				<data key="data_node">
+					<y:ShapeNode>
+						<y:Geometry x="-193.31008959092102" y="6.638556245614751"/>
+						<y:NodeLabel>
+							N~1~\
+and one ~ does what? ~space for the second one
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="7.160456549178207"/>
+							<h:metadataAttribute key="yOffset" value="-9.84187224487998"/>
+						</y:NodeLabel>
+					</y:ShapeNode>
+				</data>
+			</node>
+			<node id="37">
+				<data key="data_node">
+					<y:ShapeNode>
+						<y:Geometry x="21.92649796762771" y="-7.959259464756741"/>
+						<y:NodeLabel>
+							n~37~\
+~~strikethrough~~?
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="4.578506772170115"/>
+							<h:metadataAttribute key="yOffset" value="-30.929115905551548"/>
+						</y:NodeLabel>
+					</y:ShapeNode>
+				</data>
+			</node>
+			<node id="30">
+				<data key="data_node">
+					<y:ShapeNode>
+						<y:Geometry x="-95.63823120322468" y="-28.23807555368714"/>
+						<y:NodeLabel>
+							plain n^30^
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="-7.5"/>
+							<h:metadataAttribute key="yOffset" value="-30.0"/>
+						</y:NodeLabel>
+					</y:ShapeNode>
+				</data>
+			</node>
+			<hyperedge id="12" directed="true" lineType="Spline">
+				<y:Arrows source="none" target="standard"/>
+				<h:nodeList>
+					<start source="7" sourceport="4"/>
+					<end target="7" targetport="5"/>
+				</h:nodeList>
+				<h:dummyNodeList/>
+				<h:edgeLineList>
+					<!--hyperEdge {13: ((7, 4), (7, 5))}-->
+					<edgeLine id="13" source="7" sourceport="4" target="7" targetport="5">
+						<y:Path>
+							<h:StartTangent x="0.0" y="20.0"/>
+							<h:EndTangent x="-0.0" y="-20.0"/>
+						</y:Path>
+					</edgeLine>
+				</h:edgeLineList>
+				<h:metadata key="name" value="'single quote 12'">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="edgeLine" value="13"/>
+					<h:metadataAttribute key="t" value="0.4"/>
+					<h:metadataAttribute key="d" value="0.0"/>
+				</h:metadata>
+			</hyperedge>
+			<hyperedge id="8" directed="true" lineType="Spline">
+				<y:Arrows source="none" target="standard"/>
+				<h:nodeList>
+					<start source="7" sourceport="2"/>
+					<end target="7" targetport="3"/>
+				</h:nodeList>
+				<h:dummyNodeList/>
+				<h:edgeLineList>
+					<!--hyperEdge {9: ((7, 2), (7, 3))}-->
+					<edgeLine id="9" source="7" sourceport="2" target="7" targetport="3">
+						<y:Path>
+							<h:StartTangent x="20.0" y="-0.0"/>
+							<h:EndTangent x="-20.0" y="0.0"/>
+						</y:Path>
+					</edgeLine>
+				</h:edgeLineList>
+				<h:metadata key="name" value="`mono8`\&#10;and a new line">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="edgeLine" value="9"/>
+					<h:metadataAttribute key="t" value="0.4"/>
+					<h:metadataAttribute key="d" value="0.0"/>
+				</h:metadata>
+			</hyperedge>
+			<hyperedge id="15" directed="true" lineType="Spline">
+				<y:Arrows source="none" target="standard"/>
+				<h:nodeList>
+					<start source="7" sourceport="0"/>
+					<end target="7" targetport="1"/>
+				</h:nodeList>
+				<h:dummyNodeList/>
+				<h:edgeLineList>
+					<!--hyperEdge {14: ((7, 0), (7, 1))}-->
+					<edgeLine id="14" source="7" sourceport="0" target="7" targetport="1">
+						<y:Path>
+							<h:StartTangent x="-3.4343196662213558" y="-45.894065204757965"/>
+							<h:EndTangent x="7.032315690908774" y="34.74467433813939"/>
+						</y:Path>
+					</edgeLine>
+				</h:edgeLineList>
+				<h:metadata key="name" value="_new_ *it* **bold** 4">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="edgeLine" value="14"/>
+					<h:metadataAttribute key="t" value="0.4448232223511316"/>
+					<h:metadataAttribute key="d" value="-30.289226751403014"/>
+				</h:metadata>
+			</hyperedge>
+		</graph>
+	</graphml>
+</higraphml>

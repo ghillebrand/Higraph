@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<higraphml version="0.3.6">
+	<saveViewCoords x="-409.84118673647475" y="-291.0174520069809" width="819.6823734729495" height="581.0279232111694"/>
+	<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:java="http://www.yworks.com/xml/yfiles-common/1.0/java" xmlns:sys="http://www.yworks.com/xml/yfiles-common/markup/primitives/2.0" xmlns:x="http://www.yworks.com/xml/yfiles-common/markup/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:y="http://www.yworks.com/xml/graphml" xmlns:yed="http://www.yworks.com/xml/yed/3" xmlns:h="http://www.isijingi.co.za/higraph" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://www.yworks.com/xml/schema/graphml/1.1/ygraphml.xsd">
+		<key id="data_node" for="node" yfiles.type="nodegraphics"/>
+		<key id="data_blob" for="blob" higraph.type="blobgraphics"/>
+		<key id="data_edge" for="edge" yfiles.type="edgegraphics"/>
+		<graph edgedefault="directed" id="G">
+			<h:blob id="4">
+				<data key="data_blob">
+					<h:ShapeBlob>
+						<h:Geometry x="-188.0" y="-30.0" width="220.0" height="228.0" xRadius="10.0" yRadius="10.0" radMode="SizeMode.AbsoluteSize"/>
+						<port name="0" t="0.1429095158612565" x="119.87369337330722" y="0.0"/>
+						<h:BlobLabel>
+							n1\
+l2\
+l3
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="1.5"/>
+							<h:metadataAttribute key="yOffset" value="0.0"/>
+						</h:BlobLabel>
+					</h:ShapeBlob>
+				</data>
+				<h:metadata key="description" value="">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="xOffset" value="0.0"/>
+					<h:metadataAttribute key="yOffset" value="52.895287958115176"/>
+				</h:metadata>
+			</h:blob>
+			<node id="2">
+				<data key="data_node">
+					<y:ShapeNode>
+						<y:Geometry x="62.0" y="-153.0"/>
+						<port name="0" t="0.5314164790945005" x="-7.354355067681902" y="-1.470871013536377"/>
+						<y:NodeLabel>
+							n2\
+l2
+							<h:metadataAttribute key="display" value="True"/>
+							<h:metadataAttribute key="xOffset" value="9.5"/>
+							<h:metadataAttribute key="yOffset" value="-35.0"/>
+						</y:NodeLabel>
+					</y:ShapeNode>
+				</data>
+			</node>
+			<hyperedge id="5" directed="true" lineType="Spline">
+				<y:Arrows source="none" target="standard"/>
+				<h:nodeList>
+					<start source="4" sourceport="0"/>
+					<end target="2" targetport="0"/>
+				</h:nodeList>
+				<h:dummyNodeList/>
+				<h:edgeLineList>
+					<!--hyperEdge {6: ((4, 0), (2, 0))}-->
+					<edgeLine id="6" source="4" sourceport="0" target="2" targetport="0">
+						<y:Path>
+							<h:StartTangent x="4.126306626692781" y="-65.0"/>
+							<h:EndTangent x="55.6456449323181" y="-2.4708710135363674"/>
+						</y:Path>
+					</edgeLine>
+				</h:edgeLineList>
+				<h:metadata key="name" value="e5\&#10;l2">
+					<h:metadataAttribute key="display" value="True"/>
+					<h:metadataAttribute key="edgeLine" value="6"/>
+					<h:metadataAttribute key="t" value="0.4"/>
+					<h:metadataAttribute key="d" value="0.0"/>
+				</h:metadata>
+			</hyperedge>
+		</graph>
+	</graphml>
+</higraphml>

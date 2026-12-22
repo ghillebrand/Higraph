@@ -4,6 +4,7 @@ from  HGConstants import *
 from coreGraph import getGUID
 
 import math
+import re
 
 from PySide6.QtWidgets import ( QApplication, QWidget, QMainWindow, QDialog,
             QGraphicsScene, QGraphicsView, QListWidget, QListWidgetItem,
@@ -15,8 +16,9 @@ from PySide6.QtWidgets import ( QApplication, QWidget, QMainWindow, QDialog,
 from PySide6 import (QtCore, QtWidgets, QtGui )
 from PySide6.QtGui import (QStandardItemModel, QStandardItem, QPolygonF,QPainter,
             QTransform, QFont, QFontMetrics, QAction, QCursor, QPen,QBrush,
-            QPainterPath, QPainterPathStroker, QCursor,
-            QGuiApplication, QImage, QPixmap)
+            QPainterPath, QPainterPathStroker, QTextDocument, QUndoCommand,
+            QTextBlockFormat, QTextCursor,  QGuiApplication, QImage, QPixmap)
+
 from PySide6.QtCore import (QLineF, QPointF,QPoint, QRect, QRectF, 
             QSize, QSizeF, Qt, Signal, Slot, QTimer, QObject,
             QMimeData, QBuffer, QByteArray, QIODevice)
@@ -91,11 +93,68 @@ class TransparentTextItem(QGraphicsTextItem):
         else:
             super().mouseDoubleClickEvent(event)
 
+#TODO: Consolidate `GraphicsSupport:nameTextItem` and `Nodes:BlobTextItem`
+#    Pull both into `GraphicsSupport`
+#    `BlobText` and `nameText` inherit from common `dispText`?
 
+#some helper functions to "tweak" markdown
+
+def applyLineSpacing(doc, spacingPercent: float = 100.0, bottomMargin: float = 0.0):
+    """
+        Default Qt md linespacing is bigger than "natural". This also 
+        gives place to tweak it further later
+    """
+    blockFormat = QTextBlockFormat()
+    blockFormat.setLineHeight(
+        spacingPercent,
+        QTextBlockFormat.LineHeightTypes.ProportionalHeight.value,
+    )
+    if bottomMargin >= 0:
+        blockFormat.setBottomMargin(bottomMargin)
+
+    cursor = QTextCursor(doc)
+    cursor.beginEditBlock()
+    cursor.select(QTextCursor.SelectionType.Document)
+    cursor.mergeBlockFormat(blockFormat)
+    cursor.endEditBlock()
+
+def preProcessMD(s: str) -> str:
+    """
+     Implement ~sub~ and ^sup^ extension
+     convert `^text^` to `<sup>text</sup>` and `~text~` to `<sub>text</sub>`
+    """
+    # Convert ^text^ to <sup>text</sup>
+    s = re.sub(r"\^([^^]+)\^", r"<sup>\1</sup>", s)
+    # Convert ~text~ to <sub>text</sub>
+    s = re.sub(r"(?<!~)~([^~\s][^~]*?)~(?!~)", r"<sub>\1</sub>", s)
+    return s
+
+def deProcessMD(s: str) -> str:
+    """
+        inverse of preProcessMD (Not needed???)
+    """
+    # Convert <sup>text</sup> back to ^text^
+    s = re.sub(r"<sup>(.*?)</sup>", r"^\1^", s, flags=re.IGNORECASE | re.DOTALL)
+    # Convert <sub>text</sub> back to ~text~
+    s = re.sub(r"<sub>(.*?)</sub>", r"~\1~", s, flags=re.IGNORECASE | re.DOTALL)
+    return s
+class createTextCommand(QUndoCommand):
+
+    def __init__(self,newText):
+        super().__init__()
+
+    def undo(self):
+        pass
+
+    def redo(self):
+        pass
 
 class NameTextItem(QGraphicsTextItem):
     def __init__(self, text, parent):
         super().__init__(text, parent)
+
+        #Keep a raw version
+        self.rawMarkdown = text
 
         self.setPos(-NODESIZE, -NODESIZE) #edge position set in hyperedge paint (or itemchange)
         self.setTextInteractionFlags(Qt.TextEditorInteraction|Qt.LinksAccessibleByMouse)
@@ -107,13 +166,21 @@ class NameTextItem(QGraphicsTextItem):
         #self.setTextWidth(30)
         self.setFlag(QGraphicsTextItem.ItemIsMovable)
         #self.setTabChangesFocus(True)
-        self.document().setUndoRedoEnabled(False)
+        self.document().setUndoRedoEnabled(True)
         #self.setFlag(QGraphicsTextItem.ItemIsSelectable)
+        self.render()
    
     def textChanged(self):
-        
+        """
+            Update the treeList
+        """
         newName=self.toPlainText()
         itemToUpdate=self.parentItem()
+        #TODO: Implement the undo fully. 
+        # This should just mark the stack as dirty for saving
+        newAction = createTextCommand(newName)
+        itemToUpdate.scene().undoStack.push(newAction)
+
         itemToUpdate.dispText=newName
         itemToUpdate.metadata['name']=newName
         if itemToUpdate.data(KEY_ROLE) == ROLE_EDGE:
@@ -130,6 +197,7 @@ class NameTextItem(QGraphicsTextItem):
     def itemChange(self, change, value):
         # Fired AFTER the item position has updated
         if change == QGraphicsItem.ItemPositionHasChanged:
+            # Positions for nodes and blobs works naturally. Edges need a special update.
             # 'value' is the new QPointF position in local parent space
             # isUnderMouse() tells us the nameText is being moved directly, 
             # not as a consequence of the edge moving
@@ -140,6 +208,19 @@ class NameTextItem(QGraphicsTextItem):
             
         return super().itemChange(change, value)
 
+    def render(self):
+        """
+            Allow processing of fancy formating (markdown) if set.
+            Note:if not USE_MARKDOWN,  the `rawMarkdown` version is updated, but not rendered
+        """
+        if prefs.USE_MARKDOWN:
+            mdText = preProcessMD(self.rawMarkdown)
+            #mdText = self.rawMarkdown
+            self.document().blockSignals(True)
+            self.document().setMarkdown(mdText, QTextDocument.MarkdownFeature.MarkdownDialectCommonMark) 
+            applyLineSpacing(self.document(),spacingPercent=75)
+            self.document().blockSignals(False)
+
     def keyPressEvent(self, event):
         """ 
             <enter> to accept
@@ -147,20 +228,43 @@ class NameTextItem(QGraphicsTextItem):
         """
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             if event.modifiers() & Qt.AltModifier:
-                self.textCursor().insertText("\n")
+                self.textCursor().insertText("\\\n")
             else:
                 self.clearFocus()
             #event.accept()
         else:
             super().keyPressEvent(event)
 
+    def focusInEvent(self, event):
+        # Switch to raw Markdown for editing
+        self.document().blockSignals(True)
+        self.setPlainText(self.rawMarkdown)
+        self.document().blockSignals(False)
+        super().focusInEvent(event)
+
     def focusOutEvent(self, event):
         if self.textCursor().hasSelection:
             cursor=self.textCursor()
             cursor.clearSelection()
             self.setTextCursor(cursor)
+        # Save the edited Markdown and switch back to formatted display
+        self.rawMarkdown = self.toPlainText()
+        self.render()
         super().focusOutEvent(event)
 
+    def xxgetMarkdown(self) -> str:
+        """Returns the raw Markdown for saving."""
+        if self.hasFocus():
+            return self.toPlainText()
+        return self.rawMarkdown
+
+    def xxsetMarkdownText(self, text: str):
+        """Updates the Markdown programmatically."""
+        self.rawMarkdown = text or ""
+        if self.hasFocus():
+            self.setPlainText(self.rawMarkdown)
+        else:
+            self.render()
 
 class ArrowHeadItem(QGraphicsItem):
     """An arrowhead. 

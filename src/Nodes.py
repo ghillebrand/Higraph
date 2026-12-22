@@ -741,8 +741,9 @@ class VisBlobItem(VisNodeItem):
             ET.SubElement(shape,"port",name=str(p.index), t=str(p.t), x=str(p.pos().x()), y=str(p.pos().y()) )
 
         blobLabel = ET.SubElement(shape, "h:BlobLabel")
-        if self.metadata['name']!=self.nameText.toPlainText():
-            self.metadata['name']=self.nameText.toPlainText()
+        #Why the plaintext? Kills markdown
+        #if self.metadata['name']!=self.nameText.toPlainText():
+        #    self.metadata['name']=self.nameText.toPlainText()
         blobLabel.text = self.metadata['name']
         #TODO: Put this in nameTextItem.itemChange?
         #Store the (x,y) offset of the name
