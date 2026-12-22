@@ -120,7 +120,9 @@ def applyLineSpacing(doc, spacingPercent: float = 100.0, bottomMargin: float = 0
 
 def preProcessMD(s: str) -> str:
     """
-     Implement ~sub~ and ^sup^ extension
+     Implement md extensions:
+     - ~sub~
+     - ^sup^ 
      convert `^text^` to `<sup>text</sup>` and `~text~` to `<sub>text</sub>`
     """
     # Convert ^text^ to <sup>text</sup>
@@ -138,63 +140,47 @@ def deProcessMD(s: str) -> str:
     # Convert <sub>text</sub> back to ~text~
     s = re.sub(r"<sub>(.*?)</sub>", r"~\1~", s, flags=re.IGNORECASE | re.DOTALL)
     return s
-class createTextCommand(QUndoCommand):
 
-    def __init__(self,newText):
+class changeTextCommand(QUndoCommand):
+
+    def __init__(self,oldText, newText):
+        self.oldText = oldText
+        self.newText = newText
         super().__init__()
 
     def undo(self):
+        #TODO: write the code!
+        #print(f"textUndo {self.oldText=} {self.newText=}")
         pass
 
     def redo(self):
+        #TODO: write the code!        
+        #print(f"textRedo {self.newText=}")
         pass
 
-class NameTextItem(QGraphicsTextItem):
+#Moveable, editable configurable graphics text, tweaked for each usecase
+class DisplayTextItem(QGraphicsTextItem):
+    """ Base extension of the Qt text, for movement, markdown
+        Most probably is  virtual class
+    """
+
     def __init__(self, text, parent):
         super().__init__(text, parent)
-
         #Keep a raw version
         self.rawMarkdown = text
-
-        self.setPos(-NODESIZE, -NODESIZE) #edge position set in hyperedge paint (or itemchange)
+        
         self.setTextInteractionFlags(Qt.TextEditorInteraction|Qt.LinksAccessibleByMouse)
         self.document().contentsChanged.connect(self.textChanged)
         self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, True)
-        self.setDefaultTextColor(QColor('black'))
         self.setFont(QFont("Arial", prefs.BLOB_FONT_SIZE))
-        #self.setTextWidth(width)
-        #self.setTextWidth(30)
         self.setFlag(QGraphicsTextItem.ItemIsMovable)
-        #self.setTabChangesFocus(True)
         self.document().setUndoRedoEnabled(True)
-        #self.setFlag(QGraphicsTextItem.ItemIsSelectable)
+
         self.render()
-   
-    def textChanged(self):
-        """
-            Update the treeList
-        """
-        newName=self.toPlainText()
-        itemToUpdate=self.parentItem()
-        #TODO: Implement the undo fully. 
-        # This should just mark the stack as dirty for saving
-        newAction = createTextCommand(newName)
-        itemToUpdate.scene().undoStack.push(newAction)
-
-        itemToUpdate.dispText=newName
-        itemToUpdate.metadata['name']=newName
-        if itemToUpdate.data(KEY_ROLE) == ROLE_EDGE:
-            itemToUpdate.model.Gr.edgeD[itemToUpdate.edgeNum].metadata['name'] = newName
-            twItems=itemToUpdate.treeWidget.findItems(str(itemToUpdate.edgeNum), Qt.MatchRecursive, 1)
-        else: #Assumes NODE or BLOB
-            itemToUpdate.model.Gr.nodeD[itemToUpdate.nodeNum].metadata['name'] = newName
-            twItems=itemToUpdate.treeWidget.findItems(str(itemToUpdate.nodeNum), Qt.MatchRecursive, 1)
-        for twItem in twItems:
-            twItem.setText(0,newName)
-        return
-
 
     def itemChange(self, change, value):
+        """ Update pos of text on edges"""
+
         # Fired AFTER the item position has updated
         if change == QGraphicsItem.ItemPositionHasChanged:
             # Positions for nodes and blobs works naturally. Edges need a special update.
@@ -252,6 +238,38 @@ class NameTextItem(QGraphicsTextItem):
         self.render()
         super().focusOutEvent(event)
 
+
+class NameTextItem(DisplayTextItem):
+    def __init__(self, text, parent):
+        super().__init__(text, parent)
+
+        #NTI
+        self.setPos(-NODESIZE, -NODESIZE) #edge position set in hyperedge paint (or itemchange)
+   
+    def textChanged(self):
+        """
+            Update the treeList with the editted name
+        """
+        newName=self.toPlainText()
+        itemToUpdate=self.parentItem()
+        #TODO: Implement the undo fully. 
+        # This should just mark the stack as dirty for saving
+        newAction = changeTextCommand(itemToUpdate.dispText, newName)
+        itemToUpdate.scene().undoStack.push(newAction)
+
+        itemToUpdate.dispText=newName
+        itemToUpdate.metadata['name']=newName
+        if itemToUpdate.data(KEY_ROLE) == ROLE_EDGE:
+            itemToUpdate.model.Gr.edgeD[itemToUpdate.edgeNum].metadata['name'] = newName
+            twItems=itemToUpdate.treeWidget.findItems(str(itemToUpdate.edgeNum), Qt.MatchRecursive, 1)
+        else: #Assumes NODE or BLOB
+            itemToUpdate.model.Gr.nodeD[itemToUpdate.nodeNum].metadata['name'] = newName
+            twItems=itemToUpdate.treeWidget.findItems(str(itemToUpdate.nodeNum), Qt.MatchRecursive, 1)
+        for twItem in twItems:
+            twItem.setText(0,newName)
+        return
+
+
     def xxgetMarkdown(self) -> str:
         """Returns the raw Markdown for saving."""
         if self.hasFocus():
@@ -265,6 +283,112 @@ class NameTextItem(QGraphicsTextItem):
             self.setPlainText(self.rawMarkdown)
         else:
             self.render()
+
+class BlobTextItem(DisplayTextItem):
+    def __init__(self, text, width, parent):
+        super().__init__(text, parent)
+        if not prefs.BLOB_NAME_ON_TOP:
+            self.yOffset=10
+        else:
+            self.yOffset=0
+        self.setPos(0, self.yOffset)
+        #self.setPos(x, y)
+        
+        #self.setTextInteractionFlags(Qt.TextEditorInteraction|Qt.LinksAccessibleByMouse)
+        #self.document().contentsChanged.connect(self.textChanged)
+        #self.setOpenExternalLinks(True)
+
+        #BTI
+        self.setDefaultTextColor(QColor("#2c3e50"))
+        
+        #self.setFont(QFont("Arial", prefs.BLOB_FONT_SIZE))
+        #self.setTextWidth(width)
+        self.setTextSize(parent)
+        #self.setFlag(QGraphicsTextItem.ItemIsMovable)
+        #self.setFlag(QGraphicsTextItem.ItemIsSelectable)
+    
+    def boundingRect(self):
+        # Get the original rect to keep the calculated width
+        rect = super().boundingRect()
+        # Force the height to our custom value
+        return QRectF(rect.x(), rect.y(), rect.width(), min(self.parentItem()._height-self.yOffset, rect.height()))
+
+    def paint(self, painter, option, widget):
+        # Optional: Draw a subtle background behind the text
+        if 'description' in self.parentItem().metadataAttributes and \
+                self.parentItem().metadataAttributes['description']['display']: 
+            #Fit it _inside_ the rect
+            clipR = self.boundingRect().adjusted(2,0,-2,0)
+            painter.setClipRect(clipR)
+            painter.setBrush(QColor(240, 240, 240, 240))
+            painter.setPen(Qt.NoPen)
+            painter.drawRect(self.boundingRect())
+            
+            # Call the original paint method to draw the text itself
+            super().paint(painter, option, widget)
+
+    def setTextSize(self, parent):
+        """ Dynamically set text size and wrap"""
+        if parent.metadataAttributes['description']['display']== False:
+        #if self.parentItem().Scene.optionBlobDesc == False:
+            super().setTextWidth(1)
+        else:
+            super().setTextWidth(parent._width)
+            if prefs.BLOB_FONT_IS_RESIZABLE == True:
+                currentHeight=super().boundingRect().height()
+                currentFontSize=self.font().pointSize()
+                if currentHeight > parent._height and currentFontSize>6:
+                    while currentHeight > parent._height and currentFontSize>6:
+                        currentFontSize-=1
+                        self.setFont(QFont("Arial",currentFontSize))
+                        currentHeight=super().boundingRect().height()
+                elif currentHeight+5 < parent._height and currentFontSize<prefs.BLOB_FONT_SIZE:
+                    while currentHeight+5 < parent._height and currentFontSize<prefs.BLOB_FONT_SIZE:
+                        currentFontSize+=1
+                        self.setFont(QFont("Arial",currentFontSize))
+                        currentHeight=super().boundingRect().height()
+    
+    def textChanged(self):
+        self.setTextSize(self.parentItem())
+        return
+
+    def XXkeyPressEvent(self, event):
+        """ 
+            <enter> to accept
+             <alt><enter> to generate an embedded newline
+        """
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            if event.modifiers() & Qt.AltModifier:
+                self.textCursor().insertText("\n")
+            else:
+                self.clearFocus()
+            #event.accept()
+        else:
+            super().keyPressEvent(event)
+
+        
+    def mousePressEvent(self, event):
+        # Forward to parent
+        if self.parentItem() and self.parentItem().metadataAttributes['description']['display']==False:
+            event.ignore()
+        else:
+            super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if self.parentItem() and self.parentItem().metadataAttributes['description']['display']==False:
+            event.ignore()
+        else:
+            super().mouseReleaseEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        if self.parentItem() and self.parentItem().metadataAttributes['description']['display']==False:
+            event.ignore()
+        else:
+            super().mouseDoubleClickEvent(event)
+
+
+# Draw the arrowhead
+# Will become something more general
 
 class ArrowHeadItem(QGraphicsItem):
     """An arrowhead. 
@@ -308,6 +432,8 @@ class ArrowHeadItem(QGraphicsItem):
 
         painter.drawPolygon(self.polygon)
         painter.restore()
+
+#Editing handles, shown when items are selected
 
 class HandleItem(QGraphicsRectItem):
     """ a generic graphics handle to facilitate moving points during editing"""
